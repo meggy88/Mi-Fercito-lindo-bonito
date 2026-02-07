@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi niño lindo</title>
+
+<style>
+body{
+  font-family:'Segoe UI', sans-serif;
+  background:linear-gradient(135deg,#ffe6f0,#fff);
+  text-align:center;
+  margin:0;
+  padding:20px;
+  overflow-x:hidden;
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><text y="22" font-size="20">💖</text></svg>'), auto;
+}
+
+h1{ color:#d63384; }
+
+button{
+  background:#d63384;
+  color:white;
+  border:none;
+  padding:12px 22px;
+  font-size:16px;
+  border-radius:25px;
+  cursor:pointer;
+  margin:10px;
+}
+
+#puzzle{
+  width:90vw;
+  max-width:300px;
+  margin:30px auto;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+}
+
+.piece{
+  width:100%;
+  aspect-ratio:1/1;
+  background-image:url('./gatitos.jpg');
+  background-size:300px 300px;
+  background-repeat:no-repeat;
+  border-radius:12px;
+  box-shadow:0 4px 8px rgba(0,0,0,0.15);
+}
+
+#message{ margin-top:20px; }
+
+.card{
+  background:white;
+  max-width:600px;
+  margin:30px auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.1);
+  text-align:left;
+}
+
+/* CORAZONES AL TOCAR */
+.heart{
+  position:fixed;
+  animation:float 6s linear forwards;
+  pointer-events:none;
+}
+
+@keyframes float{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(-100vh);opacity:0;}
+}
+
+/* CORAZONES FLOTANDO */
+.floating-heart{
+  position:fixed;
+  bottom:-40px;
+  animation:floatUp 6s linear forwards;
+  pointer-events:none;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0);opacity:1;}
+  100%{transform:translateY(-100vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<button id="musicBtn">Reproducir música</button>
+<audio id="bgMusic" src="musica.mp3" loop></audio>
+<audio id="clickSound" src="click.mp3"></audio>
+
+<h1>Arma el rompecabezas 💕</h1>
+
+<div id="puzzle"></div>
+
+<div id="message" style="display:none;">
+  <h2>Carta desbloqueada</h2>
+  <button onclick="showLetter()">Leer</button>
+</div>
+
+<div id="letter" style="display:none;">
+  <div class="card">
+    <h2>Para ti, Cielito y Sol de mi corazón<3</h2>
+    <p id="typedText"></p>
+  </div>
+</div>
+
+<script>
+/* ===== PUZZLE ===== */
+const puzzle=document.getElementById('puzzle');
+const size=3;
+let pieces=[], selected=null;
+
+function createPuzzle(){
+  puzzle.innerHTML='';
+  pieces=[];
+  for(let i=0;i<size*size;i++){
+    const piece=document.createElement('div');
+    piece.className='piece';
+    const x=i%size;
+    const y=Math.floor(i/size);
+    piece.dataset.correct=i;
+    piece.dataset.current=i;
+    piece.style.backgroundPosition=`-${x*100}px -${y*100}px`;
+    piece.addEventListener('click',(e)=>selectPiece(piece,e));
+    pieces.push(piece);
+  }
+  shufflePieces();
+  pieces.forEach(p=>puzzle.appendChild(p));
+}
+
+function shufflePieces(){
+  for(let i=pieces.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    swapPieces(pieces[i],pieces[j]);
+  }
+}
+
+function selectPiece(piece,e){
+  document.getElementById('clickSound').play();
+  spawnHeartTouch(e);
+  if(!selected){
+    selected=piece;
+    piece.style.outline='3px solid #d63384';
+  }else{
+    swapPieces(selected,piece);
+    selected.style.outline='none';
+    selected=null;
+    checkWin();
+  }
+}
+
+function swapPieces(a,b){
+  [a.style.backgroundPosition,b.style.backgroundPosition]=[b.style.backgroundPosition,a.style.backgroundPosition];
+  [a.dataset.current,b.dataset.current]=[b.dataset.current,a.dataset.current];
+}
+
+function checkWin(){
+  if(pieces.every(p=>p.dataset.current===p.dataset.correct)){
+    document.getElementById('message').style.display='block';
+    startFloatingHearts();
+    playMusic();
+  }
+}
+
+/* ===== CARTA ===== */
+const text=`Quería escribirte esta carta para poder expresar con palabras exactamente cómo me haces sentir y cuánto te quiero de verdad, aunque sé que ninguna palabra alcanza. Desde que entraste en mi vida, has hecho que cada día sea más brillante que el anterior. Nunca pensé que sentiría por alguien algo tan fuerte, tan profundo y tan constante como lo que siento por ti. Es un amor que no se calma, que no se acostumbra, que no se gasta; al contrario, crece. Cada día me enamoro un poco más, incluso cuando creí que ya no era posible amar más de lo que te amaba ayer.
+
+Antes de conocerte, mi vida era tranquila. Era feliz, tenía una rutina estable, amigos, pasiones y una vida que funcionaba. Todo marchaba bien, y aun así había una sensación persistente de que algo me faltaba. No sabía qué era, no sabía ponerle nombre, solo sentía esa ausencia suave pero constante.
+Y entonces apareciste tú.
+
+Aquel martes que te vi por primera vez, llegando algo apresurado, usando lentes que no me permitían distinguir bien tu rostro, todo cobró sentido. Bajo la luz cálida del sol tu rostro brillaba y me regalaste una sonrisa que se quedó tatuada en mi memoria. Esa sonrisa que nunca voy a olvidar. Esa sonrisa que me hizo querer arriesgarlo todo sin pedir garantías. En ese instante entendí que lo que me faltaba siempre había sido tú, incluso antes de saber que existías.
+
+Y es imposible no decirlo: eres increíblemente guapo. El niño más lindo de todo el mundo. No solo por lo que se ve a simple vista —que ya es demasiado— sino por todo lo que transmites. Me encanta tu mirada, tu sonrisa, la forma en la que te mueves, cómo te ves cuando te concentras, cuando te ríes sin pensar, cuando simplemente eres tú. Me encantas de una manera que no se puede disimular. Me gustas demasiado, me atraes demasiado, y todavía no entiendo cómo alguien puede ser tan hermoso por dentro y por fuera al mismo tiempo.
+
+Amor mío, cada día que pasa descubro en ti nuevas razones para admirarte y amarte. Eres la luz que guía mis pensamientos y el refugio donde descansan mis inquietudes. Sin ti, la vida perdería su color y su música. No solo eres la persona más hermosa que he visto nunca, sino también la más contagiosamente magnética y vibrante que he tenido la suerte de conocer. Tu risa ilumina los espacios, calma mis miedos y me recuerda que todo puede estar bien mientras estés cerca. Me abruma de felicidad poder decir que eres mío.
+
+Pero lo que siento por ti va más allá de lo que se puede explicar. Te amo de una manera tan intensa que a veces me asusta y me maravilla al mismo tiempo. Te amo en los detalles pequeños y en los momentos grandes, en tus días buenos y en los que te pesan más. Te amo cuando sonríes y cuando guardas silencio. Te amo con una fuerza que no pide permiso, que no sabe de límites, que nace en el pecho y se extiende por todo mi ser. Es un amor que no entiende de razones, solo existe, late y se impone.
+
+Te amo de una forma inexplicable, de esas que no se planean ni se miden. Te amo como se ama lo que se siente eterno, como se ama lo que da paz y vértigo al mismo tiempo. A veces siento que mi corazón no me pertenece del todo, porque vive contigo, piensa en ti, te busca incluso cuando no estás cerca. Amarte se volvió tan natural como respirar.
+
+Gracias por este año juntos, incluso cuando fue difícil. Gracias por quedarte cuando las cosas no fueron sencillas, por sostenerme cuando sentí que flaqueaba y por caminar a mi lado aun en medio de las dudas y el cansancio. Gracias por no rendirte, por enseñarme que el amor verdadero también se demuestra en la paciencia, en el esfuerzo y en la decisión diaria de seguir. Este año me enseñó que amar no es solo compartir risas, sino atravesar tormentas juntos sin soltarnos la mano.
+
+Gracias por cada abrazo que llegó justo cuando lo necesitaba, por cada palabra que me dio calma y por cada mirada que me hizo sentir en casa. Contigo aprendí que el amor no se grita, se construye, se cuida y se elige.
+
+Hoy quiero que sepas que te amo con todo lo que soy. Te amo en tus sueños, en tus miedos, en tus logros y en tus procesos. Te amo hoy y te amare en mil vidas más. Porque contigo la vida tiene sentido, porque contigo quiero seguir creciendo, aprendiendo y soñando.
+
+Si alguna vez dudas de lo que siento, vuelve a estas palabras y recuerda que eres profundamente amado, que eres el niño más lindo del mundo, que me encantas demasiado y que desde aquel martes bajo el sol mi corazón supo que tú eras eso que me faltaba y todo lo que siempre quise sin saberlo.
+
+Te amo más de lo que puedo decir, más de lo que puedo escribir, más de lo que puedo explicar.
+Te amo de una forma intensa, honesta y eterna. Fernando, Megan te ama.`;
+
+let index=0;
+
+function showLetter(){
+  document.getElementById('message').style.display='none';
+  document.getElementById('letter').style.display='block';
+  typeText();
+}
+
+function typeText(){
+  if(index<text.length){
+    document.getElementById('typedText').innerHTML+=text.charAt(index);
+    index++;
+    setTimeout(typeText,40);
+  }
+}
+
+/* ===== MUSICA ===== */
+const music=document.getElementById('bgMusic');
+const musicBtn=document.getElementById('musicBtn');
+
+function playMusic(){
+  music.volume=0.4;
+  music.play();
+  musicBtn.innerText='⏸️ Pausar música';
+}
+
+musicBtn.onclick=()=>{
+  if(music.paused){
+    playMusic();
+  }else{
+    music.pause();
+    musicBtn.innerText='🎵 Reproducir música';
+  }
+};
+
+/* ===== CORAZONES ===== */
+function startFloatingHearts(){
+  setInterval(()=>{
+    const heart=document.createElement('div');
+    heart.className='floating-heart';
+    heart.innerHTML='💖';
+    heart.style.left=Math.random()*100+'vw';
+    heart.style.fontSize=(Math.random()*20+15)+'px';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+  },700);
+}
+
+function spawnHeartTouch(e){
+  const x=e.touches?e.touches[0].clientX:e.clientX;
+  const y=e.touches?e.touches[0].clientY:e.clientY;
+  const heart=document.createElement('div');
+  heart.className='heart';
+  heart.innerHTML='💖';
+  heart.style.left=x+'px';
+  heart.style.top=y+'px';
+  heart.style.fontSize=(Math.random()*20+15)+'px';
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+}
+
+document.addEventListener('touchstart',spawnHeartTouch);
+
+createPuzzle();
+</script>
+
+</body>
+</html>
+
